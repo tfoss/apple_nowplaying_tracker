@@ -316,6 +316,10 @@ def export_sessions_to_parquet(con, export_dir="export", upload_to_r2=True):
     if upload_to_r2:
         r2_bucket = "s3://fossfamilybucket/"
         aws_cmd = "/opt/homebrew/bin/aws"
+        # R2 only accepts its own region names. Pass it explicitly because
+        # AWS_REGION / AWS_DEFAULT_REGION in the calling shell override the
+        # profile's region and make the upload fail with InvalidRegionName.
+        R2_REGION = "auto"
         try:
             subprocess.run(
                 [
@@ -323,6 +327,8 @@ def export_sessions_to_parquet(con, export_dir="export", upload_to_r2=True):
                     "s3",
                     "--profile",
                     "cloudflare",
+                    "--region",
+                    R2_REGION,
                     "cp",
                     str(parquet_file),
                     r2_bucket,
@@ -335,6 +341,8 @@ def export_sessions_to_parquet(con, export_dir="export", upload_to_r2=True):
                     "s3",
                     "--profile",
                     "cloudflare",
+                    "--region",
+                    R2_REGION,
                     "cp",
                     str(latest_file),
                     r2_bucket,
