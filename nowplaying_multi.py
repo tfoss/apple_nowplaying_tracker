@@ -346,5 +346,10 @@ async def log_all_devices(loop):
 
 if __name__ == "__main__":
     print(f"[{datetime.now().isoformat()}] Starting Apple TV nowplaying scan")
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(log_all_devices(loop))
+
+    async def main():
+        # pyatv's API wants the loop passed explicitly; asyncio.run() creates
+        # it (asyncio.get_event_loop() no longer does on modern Python).
+        await log_all_devices(asyncio.get_running_loop())
+
+    asyncio.run(main())

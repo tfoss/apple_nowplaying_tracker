@@ -202,5 +202,10 @@ async def log_now_playing(loop):
 
 
 if __name__ == "__main__":
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(log_now_playing(loop))
+
+    async def main():
+        # pyatv's API wants the loop passed explicitly; asyncio.run() creates
+        # it (asyncio.get_event_loop() no longer does on modern Python).
+        await log_now_playing(asyncio.get_running_loop())
+
+    asyncio.run(main())

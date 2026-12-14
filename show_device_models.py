@@ -31,5 +31,10 @@ async def show_all_device_models(loop):
 
 
 if __name__ == "__main__":
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(show_all_device_models(loop))
+
+    async def main():
+        # pyatv's API wants the loop passed explicitly; asyncio.run() creates
+        # it (asyncio.get_event_loop() no longer does on modern Python).
+        await show_all_device_models(asyncio.get_running_loop())
+
+    asyncio.run(main())
