@@ -223,6 +223,12 @@ def log_spotify_playback_for_user(user_config, con):
             redirect_uri=user_config["redirect_uri"],
             scope=SPOTIFY_SCOPES,
             cache_path=cache_path,
+            # Always show Spotify's consent screen on first login so it is
+            # visible which account is being authorised ("Not you?" link).
+            # Without it, a browser already signed in as one family member
+            # silently issues that person's token for every user. Only
+            # affects the interactive login; cached tokens refresh as before.
+            show_dialog=True,
         )
     )
 
