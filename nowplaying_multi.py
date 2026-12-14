@@ -63,6 +63,48 @@ def enum_to_text(value):
     return str(value)
 
 
+# Raw model identifier prefixes (e.g. "AppleTV18,1") for the device families we
+# track. Used when pyatv is older than the hardware and reports the model enum
+# as Unknown: new Apple TVs/HomePods should still be logged, while Macs,
+# third-party speakers etc. (also Unknown) stay excluded.
+APPLE_TV_RAW_PREFIX = "AppleTV"
+HOMEPOD_RAW_PREFIX = "AudioAccessory"
+
+
+def get_device_model_text(device_info):
+    """Return a model string for a trackable device, or None if not trackable.
+
+    Known models give the pyatv enum name (e.g. "AppleTV4KGen3", "HomePodMini").
+    Models pyatv doesn't recognise fall back to the raw identifier, but only
+    for Apple TVs and HomePods (e.g. "AppleTV18,1").
+    """
+    if device_info is None:
+        return None
+
+    model = device_info.model
+    model_name = enum_to_text(model) if model else None
+    if model_name and model_name != "Unknown":
+        return model_name
+
+    raw_model = getattr(device_info, "raw_model", None)
+    if raw_model and raw_model.startswith((APPLE_TV_RAW_PREFIX, HOMEPOD_RAW_PREFIX)):
+        return raw_model
+    return None
+
+
+def infer_media_type(media_type, device_model):
+    """Fill in an unknown media type from the kind of device that is playing."""
+    if media_type not in ("Unknown", None) or not device_model:
+        return media_type
+    if "HomePod" in device_model or device_model.startswith(HOMEPOD_RAW_PREFIX):
+        # HomePods are primarily music devices
+        return "Music"
+    if "AppleTV" in device_model:
+        # Apple TVs are primarily video devices
+        return "Video"
+    return media_type
+
+
 def get_last_row(con, device_name):
     """Fetch the most recent row for this device, or None."""
     result = con.execute(
@@ -134,18 +176,8 @@ async def log_device_now_playing(config, loop, storage):
             media_type = enum_to_text(getattr(playing, "media_type", None))
 
             # Get device model for better media_type inference
-            device_model = None
-            if config.device_info and config.device_info.model:
-                device_model = enum_to_text(config.device_info.model)
-
-            # Infer media_type if unknown based on device type
-            if media_type == "Unknown" or media_type is None:
-                if device_model and "HomePod" in device_model:
-                    # HomePods are primarily music devices
-                    media_type = "Music"
-                elif device_model and "AppleTV" in device_model:
-                    # Apple TVs are primarily video devices
-                    media_type = "Video"
+            device_model = get_device_model_text(config.device_info)
+            media_type = infer_media_type(media_type, device_model)
 
             # Check last row to avoid repeated Paused spam
             last = get_last_row(con, config.name)
@@ -310,9 +342,7 @@ async def log_all_devices(loop):
         devices = [
             config
             for config in all_devices
-            if config.device_info
-            and config.device_info.model
-            and str(config.device_info.model) != "DeviceModel.Unknown"
+            if get_device_model_text(config.device_info) is not None
         ]
 
         if not devices:

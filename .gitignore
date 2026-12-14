@@ -18,6 +18,8 @@ check_*.py
 compare_*.py
 pair_*.py
 save_*.py
+# ...but real unit tests under tests/ are tracked
+!tests/test_*.py
 
 # Environment variables
 .env
