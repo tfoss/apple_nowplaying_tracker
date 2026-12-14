@@ -1,8 +1,8 @@
 # Development Guidelines
 
 ## Environment
-- Use conda environment: `apple-tv`
-- Run Python scripts with: `conda run -n apple-tv python script.py`
+- Use the project venv at `.venv` (Python 3.12; create with `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`)
+- Run Python scripts with: `.venv/bin/python script.py`
 
 ## Error Notifications
 Email notifications are sent when device errors occur. Configure in `.env`:

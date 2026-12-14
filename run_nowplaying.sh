@@ -1,9 +1,20 @@
 #!/bin/bash
-# Adjust this path if your conda is installed elsewhere
-source "$HOME/mambaforge/etc/profile.d/conda.sh"
-conda activate apple-tv
+# Cron-runnable script: log what is playing on Apple TVs/HomePods and Spotify.
+# Suggested crontab entry (every 3 minutes):
+#   */3 * * * * /path/to/run_nowplaying.sh >> /path/to/cron.log 2>&1
 
-python "$HOME/code/appletv_poker/nowplaying_multi.py"
-python "$HOME/code/appletv_poker/spotify_nowplaying.py"
+# Resolve everything relative to this script so the repo can live anywhere
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+cd "$SCRIPT_DIR"
 
-echo "$(date) – cron ran" > "$HOME/code/appletv_poker/last_cron_run.txt"
+# Call the venv's interpreter directly; no activation needed under cron
+PYTHON="$SCRIPT_DIR/.venv/bin/python"
+if [ ! -x "$PYTHON" ]; then
+    echo "ERROR: $PYTHON not found. Create the venv first (see README.md)." >&2
+    exit 1
+fi
+
+"$PYTHON" "$SCRIPT_DIR/nowplaying_multi.py"
+"$PYTHON" "$SCRIPT_DIR/spotify_nowplaying.py"
+
+echo "$(date) – cron ran" > "$SCRIPT_DIR/last_cron_run.txt"

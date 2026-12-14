@@ -24,6 +24,8 @@ save_*.py
 
 # Analysis outputs
 viewing_sessions.csv
+export/
+logs/
 
 # Log files
 *.log
@@ -37,6 +39,7 @@ __pycache__/
 *.so
 
 # Virtual environments
+.venv/
 venv/
 env/
 ENV/
@@ -51,3 +54,6 @@ ENV/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Notification failure counters
+.error_state.json

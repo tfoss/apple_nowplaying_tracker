@@ -1,0 +1,6 @@
+# Runtime dependencies. Install into the project venv:
+#   python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+pyatv>=0.18,<0.19        # Apple TV / HomePod now-playing
+duckdb>=2.0,<3           # local database
+spotipy>=2.26,<3         # Spotify Web API client
+python-dotenv>=1.2,<2    # loads .env

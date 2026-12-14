@@ -22,14 +22,14 @@ echo "Session Analysis Run: $(date)"
 echo "========================================"
 echo ""
 
-# Clear inherited conda variables to prevent errors
-unset CONDA_SHLVL CONDA_DEFAULT_ENV CONDA_PREFIX CONDA_PROMPT_MODIFIER
+# Call the venv's interpreter directly; no activation needed under cron
+PYTHON="$SCRIPT_DIR/.venv/bin/python"
+if [ ! -x "$PYTHON" ]; then
+    echo "ERROR: $PYTHON not found. Create the venv first (see README.md)."
+    exit 1
+fi
 
-# Initialize conda for bash/sh
-eval "$($HOME/mambaforge/bin/conda shell.bash hook)"
-conda activate apple-tv
-
-python "$SCRIPT_DIR/analyze_sessions_enriched.py"
+"$PYTHON" "$SCRIPT_DIR/analyze_sessions_enriched.py"
 EXIT_CODE=$?
 
 echo ""
