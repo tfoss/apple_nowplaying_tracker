@@ -173,6 +173,10 @@ def init_duckdb():
     except:
         pass
 
+    # user_name was originally added by migrate_add_user_name.py, so a database
+    # created from scratch lacked it and the Spotify logger failed.
+    con.execute(f"ALTER TABLE {TABLE_NAME} ADD COLUMN IF NOT EXISTS user_name TEXT")
+
     return con
 
 
