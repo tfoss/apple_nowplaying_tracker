@@ -5,7 +5,7 @@ This guide explains how to set up automated session analysis that runs every 12 
 ## Overview
 
 The `run_session_analysis.sh` script automatically:
-- Activates the correct conda environment
+- Uses the project virtualenv (`.venv`)
 - Runs the enriched session analysis
 - Logs output to timestamped files
 - Keeps only the last 30 log files to prevent disk space issues
@@ -17,7 +17,7 @@ The `run_session_analysis.sh` script automatically:
 First, test the script manually to ensure it runs correctly:
 
 ```bash
-cd /Users/tfoss/code/appletv_poker/chatgptversion
+cd /path/to/apple_nowplaying_tracker
 ./run_session_analysis.sh
 ```
 
@@ -34,13 +34,13 @@ crontab -e
 Add the following line to run the analysis every 12 hours (at midnight and noon):
 
 ```bash
-0 */12 * * * /Users/tfoss/code/appletv_poker/chatgptversion/run_session_analysis.sh
+0 */12 * * * /path/to/apple_nowplaying_tracker/run_session_analysis.sh
 ```
 
 Or for specific times (e.g., 8am and 8pm daily):
 
 ```bash
-0 8,20 * * * /Users/tfoss/code/appletv_poker/chatgptversion/run_session_analysis.sh
+0 8,20 * * * /path/to/apple_nowplaying_tracker/run_session_analysis.sh
 ```
 
 Save and exit (in vi/vim: press `Esc`, then type `:wq` and press Enter).
@@ -69,14 +69,14 @@ Examples:
 ## Log Files
 
 Log files are stored in the `logs/` directory with timestamps:
-- Location: `/Users/tfoss/code/appletv_poker/chatgptversion/logs/`
+- Location: `/path/to/apple_nowplaying_tracker/logs/`
 - Format: `session_analysis_YYYYMMDD_HHMMSS.log`
 - Retention: Last 30 files are kept, older ones are automatically deleted
 
 To view the most recent log:
 
 ```bash
-cd /Users/tfoss/code/appletv_poker/chatgptversion/logs
+cd /path/to/apple_nowplaying_tracker/logs
 ls -t session_analysis_*.log | head -1 | xargs cat
 ```
 
@@ -97,7 +97,7 @@ The script updates the `viewing_sessions` table in `atv_usage.duckdb` with:
 You can query this table directly using DuckDB:
 
 ```bash
-python3 -c "import duckdb; con = duckdb.connect('atv_usage.duckdb'); print(con.sql('SELECT * FROM viewing_sessions ORDER BY session_start DESC LIMIT 10'))"
+.venv/bin/python -c "import duckdb; con = duckdb.connect('atv_usage.duckdb'); print(con.sql('SELECT * FROM viewing_sessions ORDER BY session_start DESC LIMIT 10'))"
 ```
 
 ## Troubleshooting
@@ -114,24 +114,22 @@ ps aux | grep cron
 log show --predicate 'process == "cron"' --last 1h
 ```
 
-### Test the conda environment manually:
+### Test the virtualenv manually:
 
 ```bash
-eval "$($HOME/mambaforge/bin/conda shell.bash hook)"
-conda activate apple-tv
-python -c "import duckdb; print('Success!')"
+.venv/bin/python -c "import duckdb, pyatv, spotipy; print('Success!')"
 ```
 
 ### Common Issues
 
 1. **Script not executing**: Ensure the script has execute permissions:
    ```bash
-   chmod +x /Users/tfoss/code/appletv_poker/chatgptversion/run_session_analysis.sh
+   chmod +x /path/to/apple_nowplaying_tracker/run_session_analysis.sh
    ```
 
-2. **Conda not found**: Verify the mambaforge path in the script matches your installation:
+2. **Virtualenv not found**: The scripts expect `.venv` next to them. Recreate it with:
    ```bash
-   ls -la $HOME/mambaforge/bin/conda
+   python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
    ```
 
 3. **Database locked**: The cron job and manual data collection scripts can't run simultaneously. If you see "database is locked" errors, wait for the other process to complete.

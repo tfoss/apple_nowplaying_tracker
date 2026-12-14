@@ -6,8 +6,7 @@ This guide will help you set up Spotify playback tracking for single or multiple
 
 1. **Install required libraries**:
    ```bash
-   conda activate apple-tv  # or your Python environment
-   pip install spotipy python-dotenv
+   .venv/bin/pip install -r requirements.txt
    ```
 
 2. **Create ONE Spotify App** to get API credentials:
@@ -124,7 +123,7 @@ crontab -e
 Add this line (adjust paths as needed):
 
 ```
-*/3 * * * * cd /path/to/chatgptversion && source $HOME/mambaforge/etc/profile.d/conda.sh && conda activate apple-tv && python spotify_nowplaying.py >> cron.log 2>&1
+*/3 * * * * /path/to/apple_nowplaying_tracker/run_nowplaying.sh >> /path/to/apple_nowplaying_tracker/cron.log 2>&1
 ```
 
 ## What Gets Tracked
