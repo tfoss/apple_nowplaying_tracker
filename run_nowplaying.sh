@@ -18,3 +18,19 @@ fi
 "$PYTHON" "$SCRIPT_DIR/spotify_nowplaying.py"
 
 echo "$(date) – cron ran" > "$SCRIPT_DIR/last_cron_run.txt"
+
+# Keep cron.log from growing without bound (roughly 1 MB/day at one run a
+# minute). Once it passes LOG_MAX_LINES, cut it back to the newest
+# LOG_KEEP_LINES; the gap between the two means we rewrite it about once a day
+# rather than on every run.
+LOG_FILE="${LOG_FILE:-$SCRIPT_DIR/cron.log}"
+LOG_MAX_LINES="${LOG_MAX_LINES:-40000}"
+LOG_KEEP_LINES="${LOG_KEEP_LINES:-20000}"
+if [ -f "$LOG_FILE" ] && [ "$(wc -l < "$LOG_FILE")" -gt "$LOG_MAX_LINES" ]; then
+    TMP_FILE="$(mktemp "$LOG_FILE.XXXXXX")"
+    # Write back into the same file instead of renaming over it: cron still
+    # holds cron.log open in append mode, and a rename would leave it writing
+    # to the old, deleted file.
+    tail -n "$LOG_KEEP_LINES" "$LOG_FILE" > "$TMP_FILE" && cat "$TMP_FILE" > "$LOG_FILE"
+    rm -f "$TMP_FILE"
+fi
